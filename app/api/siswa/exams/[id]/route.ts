@@ -17,7 +17,18 @@ export async function GET(_request: Request, context: { params: { id: string } }
   if (!access.ok) return NextResponse.json({ message: access.error }, { status: access.status });
   const { participant } = access;
   const result: Record<string, unknown> = {
-    exam: { id: participant.examId, title: participant.title, durationMinutes: participant.durationMinutes, startTime: participant.startTime, endTime: participant.endTime, maxViolations: participant.maxViolations, status: participant.examStatus },
+    exam: {
+      id: participant.examId,
+      title: participant.title,
+      durationMinutes: participant.durationMinutes,
+      startTime: participant.startTime,
+      endTime: participant.endTime,
+      maxViolations: participant.maxViolations,
+      isGpsRequired: participant.isGpsRequired,
+      gpsLocationName: participant.gpsLocationName,
+      gpsRadiusMeters: participant.gpsRadiusMeters,
+      status: participant.examStatus,
+    },
     participant: { status: participant.participantStatus, startedAt: participant.startedAt, violationCount: participant.violationCount },
   };
   if (participant.participantStatus === "started" && db) {

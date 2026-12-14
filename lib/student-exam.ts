@@ -21,6 +21,11 @@ export async function getStudentExamAccess(session: AppUser, examId: number) {
     startTime: exams.startTime,
     endTime: exams.endTime,
     maxViolations: exams.maxViolations,
+    isGpsRequired: exams.isGpsRequired,
+    gpsLocationName: exams.gpsLocationName,
+    gpsRadiusMeters: exams.gpsRadiusMeters,
+    gpsLatitude: exams.gpsLatitude,
+    gpsLongitude: exams.gpsLongitude,
     examStatus: exams.status,
   }).from(examParticipants)
     .innerJoin(exams, eq(examParticipants.examId, exams.id))

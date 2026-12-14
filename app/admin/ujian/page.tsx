@@ -10,6 +10,9 @@ type Exam = {
   durationMinutes: number | null;
   maxViolations: number;
   violationCount: number;
+  isGpsRequired: boolean | null;
+  gpsLocationName: string | null;
+  gpsRadiusMeters: number | null;
   status: string | null;
   token: string | null;
   startTime: string | null;
@@ -34,6 +37,11 @@ export default function ExamsPage() {
   const [startTime, setStartTime] = useState("");
   const [endTime, setEndTime] = useState("");
   const [studentIds, setStudentIds] = useState<number[]>([]);
+  const [isGpsRequired, setIsGpsRequired] = useState(false);
+  const [gpsLocationName, setGpsLocationName] = useState("");
+  const [gpsLatitude, setGpsLatitude] = useState("");
+  const [gpsLongitude, setGpsLongitude] = useState("");
+  const [gpsRadiusMeters, setGpsRadiusMeters] = useState("100");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -70,6 +78,11 @@ export default function ExamsPage() {
           startTime: startTime ? new Date(startTime).toISOString() : "",
           endTime: endTime ? new Date(endTime).toISOString() : "",
           studentIds,
+          isGpsRequired,
+          gpsLocationName,
+          gpsLatitude,
+          gpsLongitude,
+          gpsRadiusMeters,
         }),
       });
       const data = await response.json();
@@ -139,6 +152,28 @@ export default function ExamsPage() {
           <input required type="number" min="0" max="100" value={maxViolations} onChange={(event) => setMaxViolations(event.target.value)} className="mt-2 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5" />
           <span className="mt-1 block text-xs text-slate-500">Ujian otomatis terkumpul saat jumlah pelanggaran melewati angka ini.</span>
         </label>
+        <fieldset className="rounded-xl border border-slate-700 p-4 md:col-span-2">
+          <label className="flex items-center gap-3 font-medium text-slate-200">
+            <input type="checkbox" checked={isGpsRequired} onChange={(event) => setIsGpsRequired(event.target.checked)} />
+            Wajib berada di lokasi ujian (GPS)
+          </label>
+          <p className="mt-2 text-xs text-slate-500">GPS diperiksa saat siswa memulai ujian. Lokasi hanya digunakan untuk pemeriksaan ini.</p>
+          {isGpsRequired && <div className="mt-4 grid gap-4 md:grid-cols-2">
+            <label className="text-sm text-slate-300">Nama lokasi
+              <input required maxLength={120} value={gpsLocationName} onChange={(event) => setGpsLocationName(event.target.value)} placeholder="Contoh: SMKN 1 Domas" className="mt-2 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5" />
+            </label>
+            <label className="text-sm text-slate-300">Radius (meter)
+              <input required type="number" min="25" max="5000" value={gpsRadiusMeters} onChange={(event) => setGpsRadiusMeters(event.target.value)} className="mt-2 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5" />
+            </label>
+            <label className="text-sm text-slate-300">Latitude
+              <input required type="number" min="-90" max="90" step="any" value={gpsLatitude} onChange={(event) => setGpsLatitude(event.target.value)} placeholder="-6.200000" className="mt-2 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5" />
+            </label>
+            <label className="text-sm text-slate-300">Longitude
+              <input required type="number" min="-180" max="180" step="any" value={gpsLongitude} onChange={(event) => setGpsLongitude(event.target.value)} placeholder="106.816666" className="mt-2 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5" />
+            </label>
+            <p className="text-xs text-slate-500 md:col-span-2">Ambil koordinat titik sekolah dari pin Google Maps. Di dalam gedung, akurasi GPS bisa kurang baik; sediakan pengawas untuk membantu jika lokasi gagal terdeteksi.</p>
+          </div>}
+        </fieldset>
         <fieldset className="rounded-xl border border-slate-700 p-3 md:col-span-2">
           <legend className="px-2 text-sm text-slate-300">Siswa peserta ({studentIds.length} dipilih)</legend>
           <div className="max-h-56 space-y-2 overflow-auto">
@@ -157,13 +192,14 @@ export default function ExamsPage() {
       </form>
       <section className="overflow-x-auto rounded-2xl border border-slate-800 bg-slate-900">
         <table className="min-w-full text-left text-sm">
-          <thead className="bg-slate-800"><tr>{["Judul", "Mata pelajaran", "Jadwal", "Durasi", "Batas pelanggaran", "Pelanggaran tercatat", "Token", "Status", "Tindakan"].map((heading) => <th key={heading} className="px-4 py-3">{heading}</th>)}</tr></thead>
+          <thead className="bg-slate-800"><tr>{["Judul", "Mata pelajaran", "Jadwal", "GPS", "Durasi", "Batas pelanggaran", "Pelanggaran tercatat", "Token", "Status", "Tindakan"].map((heading) => <th key={heading} className="px-4 py-3">{heading}</th>)}</tr></thead>
           <tbody>
             {exams.map((exam) => (
               <tr key={exam.id} className="border-t border-slate-800">
                 <td className="px-4 py-3">{exam.title}</td>
                 <td className="px-4 py-3">{exam.subjectName ?? "—"}</td>
                 <td className="px-4 py-3">{localDateTime(exam.startTime)}<br />s/d {localDateTime(exam.endTime)}</td>
+                <td className="px-4 py-3">{exam.isGpsRequired ? `${exam.gpsLocationName ?? "Lokasi"} · ${exam.gpsRadiusMeters} m` : "Nonaktif"}</td>
                 <td className="px-4 py-3">{exam.durationMinutes} menit</td>
                 <td className="px-4 py-3">{exam.maxViolations}</td>
                 <td className="px-4 py-3">{exam.violationCount}</td>
@@ -175,7 +211,7 @@ export default function ExamsPage() {
                 </td>
               </tr>
             ))}
-            {exams.length === 0 && <tr><td colSpan={9} className="px-4 py-8 text-center text-slate-500">Belum ada ujian.</td></tr>}
+            {exams.length === 0 && <tr><td colSpan={10} className="px-4 py-8 text-center text-slate-500">Belum ada ujian.</td></tr>}
           </tbody>
         </table>
       </section>

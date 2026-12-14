@@ -71,6 +71,8 @@ export const exams = sqliteTable("exams", {
   isGpsRequired: integer("is_gps_required", { mode: "boolean" }).default(false),
   gpsRadiusMeters: integer("gps_radius_meters").default(0),
   gpsLocationName: text("gps_location_name"),
+  gpsLatitude: real("gps_latitude"),
+  gpsLongitude: real("gps_longitude"),
   token: text("token"),
   status: text("status", { enum: ["draft", "published", "running", "finished", "archived"] }).default("draft"),
   showScoresImmediately: integer("show_scores_immediately", { mode: "boolean" }).default(false),

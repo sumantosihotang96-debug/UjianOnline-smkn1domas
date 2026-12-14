@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 type Option = { id: number; label: string; text: string; imageUrl: string | null };
 type Question = { id: number; questionText: string; imageUrl: string | null; points: number | null; options: Option[]; selectedOptionId: string | null };
 type ExamData = {
-  exam: { id: number; title: string; durationMinutes: number | null; startTime: string | null; endTime: string | null; maxViolations: number; status: string | null };
+  exam: { id: number; title: string; durationMinutes: number | null; startTime: string | null; endTime: string | null; maxViolations: number; isGpsRequired: boolean | null; gpsLocationName: string | null; gpsRadiusMeters: number | null; status: string | null };
   participant: { status: string | null; startedAt: string | null; violationCount: number | null };
   questions?: Question[];
 };
@@ -122,8 +122,38 @@ export default function StudentExamPage({ params }: { params: { id: string } }) 
   async function startExam() {
     try {
       setMessage("");
+      let location: { latitude: number; longitude: number; accuracy: number } | null = null;
+      if (examGpsRequired) {
+        if (!navigator.geolocation) {
+          setMessage("Perangkat atau browser ini tidak mendukung GPS. Minta bantuan pengawas.");
+          return;
+        }
+        try {
+          const position = await new Promise<GeolocationPosition>((resolve, reject) => {
+            navigator.geolocation.getCurrentPosition(resolve, reject, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+          });
+          location = {
+            latitude: position.coords.latitude,
+            longitude: position.coords.longitude,
+            accuracy: position.coords.accuracy,
+          };
+        } catch (error) {
+          const geoError = error as GeolocationPositionError;
+          const reason = geoError.code === geoError.PERMISSION_DENIED
+            ? "Izin lokasi ditolak. Aktifkan izin lokasi untuk situs ini lalu coba lagi."
+            : geoError.code === geoError.TIMEOUT
+              ? "Lokasi belum terbaca. Coba lagi di area yang lebih terbuka."
+              : "Lokasi tidak tersedia. Periksa GPS perangkat dan coba lagi.";
+          setMessage(`${reason} Jika masalah berlanjut, minta bantuan pengawas.`);
+          return;
+        }
+      }
       await enterFullscreen();
-      const response = await fetch(`/api/siswa/exams/${params.id}/start`, { method: "POST" });
+      const response = await fetch(`/api/siswa/exams/${params.id}/start`, {
+        method: "POST",
+        headers: location ? { "Content-Type": "application/json" } : undefined,
+        body: location ? JSON.stringify(location) : undefined,
+      });
       const result = await response.json();
       if (!response.ok) {
         setMessage(result.message || "Ujian belum dapat dimulai.");
@@ -220,6 +250,7 @@ export default function StudentExamPage({ params }: { params: { id: string } }) 
 
   if (!data) return <main className="min-h-screen bg-slate-950 p-6 text-white">{message || "Memuat ujian..."}</main>;
   const exam = data.exam;
+  const examGpsRequired = Boolean(exam.isGpsRequired);
 
   if (!isStarted && !isSubmitted) {
     const start = exam.startTime ? Date.parse(exam.startTime) : null;
@@ -232,6 +263,7 @@ export default function StudentExamPage({ params }: { params: { id: string } }) 
           <p className="text-sm uppercase tracking-widest text-emerald-400">Persiapan ujian</p>
           <h1 className="mt-2 text-2xl font-bold">{exam.title}</h1>
           <p className="mt-3 text-slate-300">Durasi {exam.durationMinutes} menit · Maksimal {exam.maxViolations} pelanggaran yang diizinkan.</p>
+          {examGpsRequired && <p className="mt-2 rounded-lg bg-slate-800 p-3 text-sm text-slate-200">Pemeriksaan lokasi wajib diaktifkan: {exam.gpsLocationName} (radius {exam.gpsRadiusMeters} meter). Izinkan akses lokasi saat diminta.</p>}
           {message && <p role="status" className="mt-4 rounded-lg bg-amber-500/10 p-3 text-sm text-amber-100">{message}</p>}
           {!canStart && <p className="mt-4 rounded-lg bg-slate-800 p-3 text-sm text-slate-300">Ujian belum dibuka atau jadwalnya sudah berakhir.</p>}
           <button disabled={!canStart} onClick={() => void startExam()} className="mt-6 w-full rounded-lg bg-emerald-600 px-4 py-3 font-semibold disabled:cursor-not-allowed disabled:opacity-50">Mulai ujian dalam layar penuh</button>
