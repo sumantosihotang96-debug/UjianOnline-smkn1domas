@@ -67,6 +67,7 @@ export const exams = sqliteTable("exams", {
   startTime: text("start_time"),
   endTime: text("end_time"),
   durationMinutes: integer("duration_minutes").default(60),
+  maxViolations: integer("max_violations").notNull().default(3),
   isGpsRequired: integer("is_gps_required", { mode: "boolean" }).default(false),
   gpsRadiusMeters: integer("gps_radius_meters").default(0),
   gpsLocationName: text("gps_location_name"),
