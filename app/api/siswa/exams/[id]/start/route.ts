@@ -25,7 +25,13 @@ export async function POST(request: Request, context: { params: { id: string } }
   if (!access.ok) return NextResponse.json({ message: access.error }, { status: access.status });
   const { participant } = access;
   if (!["published", "running"].includes(participant.examStatus ?? "")) return NextResponse.json({ message: "Ujian belum dibuka." }, { status: 409 });
-  if (!isExamOpen(participant.startTime, participant.endTime)) return NextResponse.json({ message: "Ujian belum dimulai atau jadwalnya sudah berakhir." }, { status: 409 });
+  const now = Date.now();
+  const startsAt = participant.startTime ? Date.parse(participant.startTime) : null;
+  const scheduleStarted = startsAt === null || (Number.isFinite(startsAt) && now >= startsAt);
+  const scheduleOpen = isExamOpen(participant.startTime, participant.endTime, now);
+  const permissionUntil = participant.accessUntil ? Date.parse(participant.accessUntil) : null;
+  const hasLatePermission = scheduleStarted && permissionUntil !== null && Number.isFinite(permissionUntil) && now <= permissionUntil;
+  if (!scheduleOpen && !hasLatePermission) return NextResponse.json({ message: "Ujian belum dimulai atau jadwalnya sudah berakhir. Minta admin memberi izin khusus jika diperlukan." }, { status: 409 });
   if (participant.participantStatus === "started") return NextResponse.json({ ok: true, startedAt: participant.startedAt });
   if (participant.participantStatus !== "pending") return NextResponse.json({ message: "Percobaan ujian ini sudah dikumpulkan." }, { status: 409 });
   let location: { latitude?: unknown; longitude?: unknown; accuracy?: unknown } = {};

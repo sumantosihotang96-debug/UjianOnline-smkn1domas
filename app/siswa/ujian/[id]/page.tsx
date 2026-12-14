@@ -6,7 +6,7 @@ type Option = { id: number; label: string; text: string; imageUrl: string | null
 type Question = { id: number; questionText: string; imageUrl: string | null; points: number | null; options: Option[]; selectedOptionId: string | null };
 type ExamData = {
   exam: { id: number; title: string; durationMinutes: number | null; startTime: string | null; endTime: string | null; maxViolations: number; isGpsRequired: boolean | null; gpsLocationName: string | null; gpsRadiusMeters: number | null; status: string | null };
-  participant: { status: string | null; startedAt: string | null; violationCount: number | null };
+  participant: { status: string | null; startedAt: string | null; violationCount: number | null; accessUntil: string | null };
   questions?: Question[];
 };
 type WakeLock = { release: () => Promise<void>; addEventListener: (type: "release", listener: () => void) => void };
@@ -205,7 +205,8 @@ export default function StudentExamPage({ params }: { params: { id: string } }) 
     if (!isStarted || !data?.participant.startedAt || !data.exam.durationMinutes || isSubmitted) return;
     const updateRemaining = () => {
       const durationDeadline = Date.parse(data.participant.startedAt!) + data.exam.durationMinutes! * 60_000;
-      const scheduleDeadline = data.exam.endTime ? Date.parse(data.exam.endTime) : Number.POSITIVE_INFINITY;
+      const startedAfterSchedule = Boolean(data.exam.endTime && Date.parse(data.participant.startedAt!) > Date.parse(data.exam.endTime));
+      const scheduleDeadline = !startedAfterSchedule && data.exam.endTime ? Date.parse(data.exam.endTime) : Number.POSITIVE_INFINITY;
       const deadline = Math.min(durationDeadline, scheduleDeadline);
       const seconds = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
       setRemainingSeconds(seconds);
@@ -255,8 +256,12 @@ export default function StudentExamPage({ params }: { params: { id: string } }) 
   if (!isStarted && !isSubmitted) {
     const start = exam.startTime ? Date.parse(exam.startTime) : null;
     const end = exam.endTime ? Date.parse(exam.endTime) : null;
+    const overrideUntil = data.participant.accessUntil ? Date.parse(data.participant.accessUntil) : null;
     const now = Date.now();
-    const canStart = ["published", "running"].includes(exam.status ?? "") && (start === null || now >= start) && (end === null || now <= end);
+    const scheduleStarted = start === null || now >= start;
+    const canStartBySchedule = scheduleStarted && (end === null || now <= end);
+    const canStartByPermission = scheduleStarted && overrideUntil !== null && now <= overrideUntil;
+    const canStart = ["published", "running"].includes(exam.status ?? "") && (canStartBySchedule || canStartByPermission);
     return (
       <main className="flex min-h-screen items-center justify-center bg-slate-950 p-5 text-white">
         <section className="w-full max-w-xl rounded-2xl border border-slate-800 bg-slate-900 p-6">
@@ -264,6 +269,7 @@ export default function StudentExamPage({ params }: { params: { id: string } }) 
           <h1 className="mt-2 text-2xl font-bold">{exam.title}</h1>
           <p className="mt-3 text-slate-300">Durasi {exam.durationMinutes} menit · Maksimal {exam.maxViolations} pelanggaran yang diizinkan.</p>
           {examGpsRequired && <p className="mt-2 rounded-lg bg-slate-800 p-3 text-sm text-slate-200">Pemeriksaan lokasi wajib diaktifkan: {exam.gpsLocationName} (radius {exam.gpsRadiusMeters} meter). Izinkan akses lokasi saat diminta.</p>}
+          {data.participant.accessUntil && <p className="mt-2 rounded-lg bg-sky-500/10 p-3 text-sm text-sky-100">Admin memberi izin khusus untuk mulai sampai {new Date(data.participant.accessUntil).toLocaleString("id-ID")}.</p>}
           {message && <p role="status" className="mt-4 rounded-lg bg-amber-500/10 p-3 text-sm text-amber-100">{message}</p>}
           {!canStart && <p className="mt-4 rounded-lg bg-slate-800 p-3 text-sm text-slate-300">Ujian belum dibuka atau jadwalnya sudah berakhir.</p>}
           <button disabled={!canStart} onClick={() => void startExam()} className="mt-6 w-full rounded-lg bg-emerald-600 px-4 py-3 font-semibold disabled:cursor-not-allowed disabled:opacity-50">Mulai ujian dalam layar penuh</button>

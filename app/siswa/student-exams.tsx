@@ -12,6 +12,7 @@ type Exam = {
   endTime: string | null;
   examStatus: string | null;
   participantStatus: string | null;
+  accessUntil: string | null;
 };
 
 function scheduleLabel(exam: Exam) {
@@ -19,6 +20,8 @@ function scheduleLabel(exam: Exam) {
   const start = exam.startTime ? Date.parse(exam.startTime) : null;
   const end = exam.endTime ? Date.parse(exam.endTime) : null;
   if (exam.participantStatus === "started") return "Sedang dikerjakan";
+  const accessUntil = exam.accessUntil ? Date.parse(exam.accessUntil) : null;
+  if (accessUntil !== null && now <= accessUntil) return `Izin khusus berlaku sampai ${new Date(accessUntil).toLocaleString("id-ID")}`;
   if (start !== null && now < start) return `Dimulai ${new Date(start).toLocaleString("id-ID")}`;
   if (end !== null && now > end) return "Jadwal berakhir";
   return "Siap dikerjakan";

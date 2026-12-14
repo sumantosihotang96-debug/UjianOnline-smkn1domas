@@ -22,6 +22,7 @@ export async function GET() {
       endTime: exams.endTime,
       examStatus: exams.status,
       participantStatus: examParticipants.status,
+      accessUntil: examParticipants.accessUntil,
     }).from(examParticipants)
       .innerJoin(exams, eq(examParticipants.examId, exams.id))
       .leftJoin(subjects, eq(exams.subjectId, subjects.id))

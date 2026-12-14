@@ -13,6 +13,7 @@ Platform ujian online utama yang siap dikembangkan untuk sekolah. Proyek ini men
 - Dashboard role admin, guru, dan siswa
 - Admin dapat menentukan waktu ujian, peserta, durasi, token, dan batas pelanggaran
 - Admin dapat memakai lokasi perangkat saat ini sebagai titik pusat ujian GPS atau mengisi koordinat manual, lalu menetapkan radius
+- Admin dapat memberi izin terlambat kepada peserta tertentu dengan waktu kedaluwarsa, tercatat dalam log audit
 - Siswa dapat memulai ujian yang ditugaskan, menjawab soal, dan mengumpulkan jawaban
 - Ujian meminta fullscreen dan Screen Wake Lock saat siswa memulai jika browser mendukung
 - Perpindahan tab/halaman dan keluarnya siswa dari fullscreen dicatat; ujian dikumpulkan otomatis setelah jumlah pelanggaran melewati batas admin

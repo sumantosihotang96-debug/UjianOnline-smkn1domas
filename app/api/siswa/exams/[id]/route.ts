@@ -29,7 +29,7 @@ export async function GET(_request: Request, context: { params: { id: string } }
       gpsRadiusMeters: participant.gpsRadiusMeters,
       status: participant.examStatus,
     },
-    participant: { status: participant.participantStatus, startedAt: participant.startedAt, violationCount: participant.violationCount },
+    participant: { status: participant.participantStatus, startedAt: participant.startedAt, violationCount: participant.violationCount, accessUntil: participant.accessUntil },
   };
   if (participant.participantStatus === "started" && db) {
     try {

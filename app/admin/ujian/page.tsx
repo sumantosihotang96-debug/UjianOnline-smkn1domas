@@ -242,6 +242,7 @@ export default function ExamsPage() {
                 <td className="px-4 py-3 capitalize">{exam.status}</td>
                 <td className="space-y-2 px-4 py-3">
                   <Link className="block text-sky-400 hover:underline" href={`/admin/ujian/${exam.id}`}>Kelola soal</Link>
+                  <Link className="block text-sky-400 hover:underline" href={`/admin/ujian/${exam.id}/peserta`}>Izin peserta</Link>
                   {exam.status === "draft" && <button disabled={busy} onClick={() => void publish(exam.id)} className="text-emerald-400 hover:underline disabled:opacity-50">Publikasikan</button>}
                 </td>
               </tr>

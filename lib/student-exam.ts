@@ -14,6 +14,7 @@ export async function getStudentExamAccess(session: AppUser, examId: number) {
     participantStatus: examParticipants.status,
     startedAt: examParticipants.startedAt,
     violationCount: examParticipants.violationCount,
+    accessUntil: examParticipants.accessUntil,
     examId: exams.id,
     title: exams.title,
     subjectId: exams.subjectId,
@@ -49,5 +50,7 @@ export function isWithinAttempt(startedAt: string | null, durationMinutes: numbe
   if (!startedAt || !durationMinutes) return false;
   const start = Date.parse(startedAt);
   const parsedEnd = endTime ? Date.parse(endTime) : Number.POSITIVE_INFINITY;
-  return Number.isFinite(start) && (Number.isFinite(parsedEnd) || parsedEnd === Number.POSITIVE_INFINITY) && now <= Math.min(start + durationMinutes * 60_000, parsedEnd);
+  const startedAfterSchedule = Number.isFinite(parsedEnd) && start > parsedEnd;
+  const deadline = startedAfterSchedule ? start + durationMinutes * 60_000 : Math.min(start + durationMinutes * 60_000, parsedEnd);
+  return Number.isFinite(start) && (Number.isFinite(parsedEnd) || parsedEnd === Number.POSITIVE_INFINITY) && now <= deadline;
 }

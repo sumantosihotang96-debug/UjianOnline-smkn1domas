@@ -91,6 +91,17 @@ export const examParticipants = sqliteTable("exam_participants", {
   submittedAt: text("submitted_at"),
   score: real("score").default(0),
   violationCount: integer("violation_count").default(0),
+  accessUntil: text("access_until"),
+  createdAt: text("created_at").default("CURRENT_TIMESTAMP"),
+});
+
+export const examAccessLogs = sqliteTable("exam_access_logs", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  examId: integer("exam_id").references(() => exams.id),
+  studentId: integer("student_id").references(() => students.id),
+  adminId: integer("admin_id").references(() => users.id),
+  previousAccessUntil: text("previous_access_until"),
+  newAccessUntil: text("new_access_until"),
   createdAt: text("created_at").default("CURRENT_TIMESTAMP"),
 });
 
