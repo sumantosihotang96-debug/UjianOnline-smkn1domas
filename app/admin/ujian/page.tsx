@@ -42,6 +42,8 @@ export default function ExamsPage() {
   const [gpsLatitude, setGpsLatitude] = useState("");
   const [gpsLongitude, setGpsLongitude] = useState("");
   const [gpsRadiusMeters, setGpsRadiusMeters] = useState("100");
+  const [gpsMessage, setGpsMessage] = useState("");
+  const [gettingGps, setGettingGps] = useState(false);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -121,6 +123,33 @@ export default function ExamsPage() {
     setStudentIds((current) => current.includes(id) ? current.filter((value) => value !== id) : [...current, id]);
   }
 
+  function useCurrentLocation() {
+    if (!navigator.geolocation) {
+      setGpsMessage("Browser/perangkat tidak mendukung lokasi. Masukkan koordinat secara manual.");
+      return;
+    }
+    setGettingGps(true);
+    setGpsMessage("");
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        setGpsLatitude(position.coords.latitude.toFixed(7));
+        setGpsLongitude(position.coords.longitude.toFixed(7));
+        setGpsMessage(`Titik saat ini terisi. Akurasi perkiraan perangkat ±${Math.round(position.coords.accuracy)} meter.`);
+        setGettingGps(false);
+      },
+      (error) => {
+        const reason = error.code === error.PERMISSION_DENIED
+          ? "Izin lokasi ditolak. Izinkan akses lokasi di browser lalu coba lagi."
+          : error.code === error.TIMEOUT
+            ? "Lokasi belum terbaca. Coba lagi di area terbuka."
+            : "Lokasi tidak tersedia. Periksa GPS perangkat.";
+        setGpsMessage(reason);
+        setGettingGps(false);
+      },
+      { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 },
+    );
+  }
+
   return (
     <div className="space-y-6">
       <header className="rounded-2xl border border-slate-800 bg-slate-900 p-6">
@@ -159,6 +188,12 @@ export default function ExamsPage() {
           </label>
           <p className="mt-2 text-xs text-slate-500">GPS diperiksa saat siswa memulai ujian. Lokasi hanya digunakan untuk pemeriksaan ini.</p>
           {isGpsRequired && <div className="mt-4 grid gap-4 md:grid-cols-2">
+            <div className="md:col-span-2">
+              <button type="button" disabled={gettingGps} onClick={useCurrentLocation} className="rounded-lg border border-sky-500/50 px-4 py-2 text-sm text-sky-200 hover:bg-sky-500/10 disabled:opacity-50">
+                {gettingGps ? "Mencari lokasi..." : "Gunakan lokasi saya sekarang"}
+              </button>
+              <p role="status" className="mt-2 text-xs text-slate-400">{gpsMessage || "Tekan tombol ini di lokasi sekolah untuk menjadikannya titik pusat, atau isi koordinat secara manual."}</p>
+            </div>
             <label className="text-sm text-slate-300">Nama lokasi
               <input required maxLength={120} value={gpsLocationName} onChange={(event) => setGpsLocationName(event.target.value)} placeholder="Contoh: SMKN 1 Domas" className="mt-2 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5" />
             </label>

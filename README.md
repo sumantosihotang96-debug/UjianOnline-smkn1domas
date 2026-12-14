@@ -12,6 +12,7 @@ Platform ujian online utama yang siap dikembangkan untuk sekolah. Proyek ini men
 - Struktur database untuk admin, guru, siswa, kelas, mata pelajaran, ujian, soal, jawaban, peserta, pelanggaran, dan log reset
 - Dashboard role admin, guru, dan siswa
 - Admin dapat menentukan waktu ujian, peserta, durasi, token, dan batas pelanggaran
+- Admin dapat memakai lokasi perangkat saat ini sebagai titik pusat ujian GPS atau mengisi koordinat manual, lalu menetapkan radius
 - Siswa dapat memulai ujian yang ditugaskan, menjawab soal, dan mengumpulkan jawaban
 - Ujian meminta fullscreen dan Screen Wake Lock saat siswa memulai jika browser mendukung
 - Perpindahan tab/halaman dan keluarnya siswa dari fullscreen dicatat; ujian dikumpulkan otomatis setelah jumlah pelanggaran melewati batas admin
@@ -37,6 +38,8 @@ npm run db:migrate
 Pastikan setiap akun siswa terhubung ke baris data siswa melalui `user_id`, atau nama login akun siswa sama dengan NISN. Ujian hanya dapat diikuti siswa yang tercantum sebagai peserta ujian.
 
 Fullscreen dan Screen Wake Lock bergantung pada dukungan browser/perangkat dan persetujuan tindakan siswa. Browser dapat menolak fullscreen atau melepaskan Wake Lock; sistem akan menampilkan statusnya. Deteksi pelanggaran berbasis browser tidak dapat mencegah atau membuktikan semua bentuk kecurangan.
+
+Untuk memakai lokasi perangkat admin sebagai titik GPS ujian, buka **Admin → Ujian dan jadwal**, aktifkan GPS, lalu tekan **Gunakan lokasi saya sekarang** dan izinkan akses lokasi di browser. Fitur lokasi memerlukan HTTPS (atau localhost) dan izin lokasi. Pastikan admin berada di titik sekolah saat mengambil koordinat; lokasi siswa diperiksa pada saat mulai ujian dan dapat kurang akurat di dalam gedung.
 
 ## Install
 
