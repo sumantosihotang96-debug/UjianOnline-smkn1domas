@@ -9,19 +9,12 @@ Platform ujian online utama yang siap dikembangkan untuk sekolah. Proyek ini men
 - Tailwind CSS
 - Turso + Drizzle ORM
 - Template `.env.example`
-- Struktur schema awal untuk admin, guru, siswa, kelas, mata pelajaran, ujian, soal, pelanggaran, dan log reset
-- Halaman dashboard awal
-
-## Fitur yang akan dikembangkan berikutnya
-
-- Auth role-based (admin, guru, siswa)
-- Import Excel untuk siswa dan guru
-- CRUD kelas dan mata pelajaran
-- Pembuatan ujian dan soal
-- Token ujian dan log pelanggaran
-- Dashboard live hasil ujian
-- Rekap nilai dan pembahasan yang bisa diaktifkan admin
-- GPS dan pengaturan ujian aman
+- Struktur database untuk admin, guru, siswa, kelas, mata pelajaran, ujian, soal, jawaban, peserta, pelanggaran, dan log reset
+- Dashboard role admin, guru, dan siswa
+- Admin dapat menentukan waktu ujian, peserta, durasi, token, dan batas pelanggaran
+- Siswa dapat memulai ujian yang ditugaskan, menjawab soal, dan mengumpulkan jawaban
+- Ujian meminta fullscreen dan Screen Wake Lock saat siswa memulai jika browser mendukung
+- Perpindahan tab/halaman dan keluarnya siswa dari fullscreen dicatat; ujian dikumpulkan otomatis setelah jumlah pelanggaran melewati batas admin
 
 ## Environment
 
@@ -32,6 +25,18 @@ cp .env.example .env.local
 ```
 
 Pastikan tidak menyimpan token ke GitHub. Gunakan `.env.local` dan `.gitignore`.
+
+## Database
+
+Setelah mengisi kredensial Turso, jalankan migration:
+
+```bash
+npm run db:migrate
+```
+
+Pastikan setiap akun siswa terhubung ke baris data siswa melalui `user_id`, atau nama login akun siswa sama dengan NISN. Ujian hanya dapat diikuti siswa yang tercantum sebagai peserta ujian.
+
+Fullscreen dan Screen Wake Lock bergantung pada dukungan browser/perangkat dan persetujuan tindakan siswa. Browser dapat menolak fullscreen atau melepaskan Wake Lock; sistem akan menampilkan statusnya. Deteksi pelanggaran berbasis browser tidak dapat mencegah atau membuktikan semua bentuk kecurangan.
 
 ## Install
 
