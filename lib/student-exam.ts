@@ -15,6 +15,7 @@ export async function getStudentExamAccess(session: AppUser, examId: number) {
     startedAt: examParticipants.startedAt,
     violationCount: examParticipants.violationCount,
     accessUntil: examParticipants.accessUntil,
+    gpsExemptUntil: examParticipants.gpsExemptUntil,
     examId: exams.id,
     title: exams.title,
     subjectId: exams.subjectId,

@@ -41,7 +41,9 @@ export async function POST(request: Request, context: { params: { id: string } }
   } catch {
     if (participant.isGpsRequired) return NextResponse.json({ message: "Lokasi GPS wajib dikirim untuk ujian ini." }, { status: 400 });
   }
-  if (participant.isGpsRequired) {
+  const gpsExemptionUntil = participant.gpsExemptUntil ? Date.parse(participant.gpsExemptUntil) : null;
+  const hasGpsExemption = gpsExemptionUntil !== null && Number.isFinite(gpsExemptionUntil) && now <= gpsExemptionUntil;
+  if (participant.isGpsRequired && !hasGpsExemption) {
     const latitude = Number(location.latitude);
     const longitude = Number(location.longitude);
     const accuracy = Number(location.accuracy);

@@ -92,6 +92,7 @@ export const examParticipants = sqliteTable("exam_participants", {
   score: real("score").default(0),
   violationCount: integer("violation_count").default(0),
   accessUntil: text("access_until"),
+  gpsExemptUntil: text("gps_exempt_until"),
   createdAt: text("created_at").default("CURRENT_TIMESTAMP"),
 });
 
@@ -102,6 +103,16 @@ export const examAccessLogs = sqliteTable("exam_access_logs", {
   adminId: integer("admin_id").references(() => users.id),
   previousAccessUntil: text("previous_access_until"),
   newAccessUntil: text("new_access_until"),
+  createdAt: text("created_at").default("CURRENT_TIMESTAMP"),
+});
+
+export const examGpsExemptionLogs = sqliteTable("exam_gps_exemption_logs", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  examId: integer("exam_id").references(() => exams.id),
+  studentId: integer("student_id").references(() => students.id),
+  adminId: integer("admin_id").references(() => users.id),
+  previousExemptUntil: text("previous_exempt_until"),
+  newExemptUntil: text("new_exempt_until"),
   createdAt: text("created_at").default("CURRENT_TIMESTAMP"),
 });
 

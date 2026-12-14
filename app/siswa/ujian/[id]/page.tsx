@@ -6,7 +6,7 @@ type Option = { id: number; label: string; text: string; imageUrl: string | null
 type Question = { id: number; questionText: string; imageUrl: string | null; points: number | null; options: Option[]; selectedOptionId: string | null };
 type ExamData = {
   exam: { id: number; title: string; durationMinutes: number | null; startTime: string | null; endTime: string | null; maxViolations: number; isGpsRequired: boolean | null; gpsLocationName: string | null; gpsRadiusMeters: number | null; status: string | null };
-  participant: { status: string | null; startedAt: string | null; violationCount: number | null; accessUntil: string | null };
+  participant: { status: string | null; startedAt: string | null; violationCount: number | null; accessUntil: string | null; gpsExemptUntil: string | null };
   questions?: Question[];
 };
 type WakeLock = { release: () => Promise<void>; addEventListener: (type: "release", listener: () => void) => void };
@@ -122,8 +122,12 @@ export default function StudentExamPage({ params }: { params: { id: string } }) 
   async function startExam() {
     try {
       setMessage("");
+      const examData = data;
+      if (!examData) return;
       let location: { latitude: number; longitude: number; accuracy: number } | null = null;
-      if (examGpsRequired) {
+      const gpsExemptUntil = examData.participant.gpsExemptUntil ? Date.parse(examData.participant.gpsExemptUntil) : null;
+      const gpsExemptionActive = gpsExemptUntil !== null && Date.now() <= gpsExemptUntil;
+      if (Boolean(examData.exam.isGpsRequired) && !gpsExemptionActive) {
         if (!navigator.geolocation) {
           setMessage("Perangkat atau browser ini tidak mendukung GPS. Minta bantuan pengawas.");
           return;
@@ -251,7 +255,9 @@ export default function StudentExamPage({ params }: { params: { id: string } }) 
 
   if (!data) return <main className="min-h-screen bg-slate-950 p-6 text-white">{message || "Memuat ujian..."}</main>;
   const exam = data.exam;
-  const examGpsRequired = Boolean(exam.isGpsRequired);
+  const gpsExemptUntil = data.participant.gpsExemptUntil ? Date.parse(data.participant.gpsExemptUntil) : null;
+  const gpsExemptionActive = gpsExemptUntil !== null && Date.now() <= gpsExemptUntil;
+  const examGpsRequired = Boolean(exam.isGpsRequired) && !gpsExemptionActive;
 
   if (!isStarted && !isSubmitted) {
     const start = exam.startTime ? Date.parse(exam.startTime) : null;
@@ -269,6 +275,7 @@ export default function StudentExamPage({ params }: { params: { id: string } }) 
           <h1 className="mt-2 text-2xl font-bold">{exam.title}</h1>
           <p className="mt-3 text-slate-300">Durasi {exam.durationMinutes} menit · Maksimal {exam.maxViolations} pelanggaran yang diizinkan.</p>
           {examGpsRequired && <p className="mt-2 rounded-lg bg-slate-800 p-3 text-sm text-slate-200">Pemeriksaan lokasi wajib diaktifkan: {exam.gpsLocationName} (radius {exam.gpsRadiusMeters} meter). Izinkan akses lokasi saat diminta.</p>}
+          {gpsExemptionActive && <p className="mt-2 rounded-lg bg-sky-500/10 p-3 text-sm text-sky-100">Admin memberi pengecualian GPS sampai {new Date(gpsExemptUntil!).toLocaleString("id-ID")}. Anda dapat mulai tanpa pemeriksaan radius.</p>}
           {data.participant.accessUntil && <p className="mt-2 rounded-lg bg-sky-500/10 p-3 text-sm text-sky-100">Admin memberi izin khusus untuk mulai sampai {new Date(data.participant.accessUntil).toLocaleString("id-ID")}.</p>}
           {message && <p role="status" className="mt-4 rounded-lg bg-amber-500/10 p-3 text-sm text-amber-100">{message}</p>}
           {!canStart && <p className="mt-4 rounded-lg bg-slate-800 p-3 text-sm text-slate-300">Ujian belum dibuka atau jadwalnya sudah berakhir.</p>}

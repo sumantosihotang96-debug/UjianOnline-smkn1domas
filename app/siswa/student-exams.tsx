@@ -13,6 +13,7 @@ type Exam = {
   examStatus: string | null;
   participantStatus: string | null;
   accessUntil: string | null;
+  gpsExemptUntil: string | null;
 };
 
 function scheduleLabel(exam: Exam) {
@@ -22,6 +23,8 @@ function scheduleLabel(exam: Exam) {
   if (exam.participantStatus === "started") return "Sedang dikerjakan";
   const accessUntil = exam.accessUntil ? Date.parse(exam.accessUntil) : null;
   if (accessUntil !== null && now <= accessUntil) return `Izin khusus berlaku sampai ${new Date(accessUntil).toLocaleString("id-ID")}`;
+  const gpsExemptUntil = exam.gpsExemptUntil ? Date.parse(exam.gpsExemptUntil) : null;
+  if (gpsExemptUntil !== null && now <= gpsExemptUntil) return `Pengecualian GPS berlaku sampai ${new Date(gpsExemptUntil).toLocaleString("id-ID")}`;
   if (start !== null && now < start) return `Dimulai ${new Date(start).toLocaleString("id-ID")}`;
   if (end !== null && now > end) return "Jadwal berakhir";
   return "Siap dikerjakan";
